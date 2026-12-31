@@ -84,8 +84,8 @@ description: 機能追加を行うスキル。/feature が実行されたとき�
 
 - **保存先**: `changes/YYYYMMDD-<機能名スラッグ>/tasklist.md`
   - 日付は実行日（例: `20260514`）
-  - 機能名スラッグは英語のケバブケース（例: `water-level-monitoring`）
-  - 例: `changes/20260514-water-level-monitoring/tasklist.md`
+  - 機能名スラッグは英語のケバブケース（例: `error-logging`）
+  - 例: `changes/20260514-error-logging/tasklist.md`
 
 **tasklist.md のフォーマット:**
 

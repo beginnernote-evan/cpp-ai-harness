@@ -382,12 +382,6 @@ CLAUDE.md
 
 ハーネスを実際のアプリケーション開発に適用し、開発プロセスと品質を検証します。
 
-### Water Level Monitoring System
-
-貯水タンク水位監視機器（組み込みC++ / RTOS / センサー制御 / タスク間通信 / HAL・OSAL / 異常検知 / PC との USB 通信）。
-
-現在、`docs/` 配下にアイデアサマリー（`docs/ideas/idea-summary.md`）、要件定義書（`docs/specs/requirements-definition.md`）、基本設計書（`docs/specs/basic-design.md`）、USB インターフェース仕様書（`docs/specs/interfaces/pc-tool-usb.md`）を作成しています。詳細設計・実装・テストは未着手です。
-
 ### 今後の拡張予定（Computer Vision）
 
 今後の拡張事例として、Computer Vision 分野（OpenCV・Eigen を用いたステレオカメラキャリブレーションなど）への適用を予定しています。
