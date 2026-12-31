@@ -5,26 +5,25 @@
 ![GitHub Copilot](https://img.shields.io/badge/GitHub-Copilot-black.svg)
 ![Status](https://img.shields.io/badge/Status-Under%20Development-orange.svg)
 
-**AI-driven development harness for C++ applications, with a focus on computer vision and embedded systems.**
+**AI-driven development harness for embedded C++ applications using GitHub Copilot.**
 
-GitHub Copilotを使ったC++向けの開発ハーネスです。  
-要件定義から実装、レビュー、テストまでをV字モデルに沿って進めるためのSkills、Agents、Hooksをまとめています。  
+GitHub Copilot を使った組み込みC++開発向けのAI駆動開発ハーネスです。  
+要件定義から設計、実装、コードレビュー、テストまでをV字モデルに沿って進めるための Instructions、Skills、Agents、Hooks をまとめています。
 
-> 本プロジェクトは現在開発中です。組み込みC++向けのハーネスを中心に開発を進めており、今後はComputer Visionを含むC++アプリケーションへの対応を予定しています。
+> 本プロジェクトは現在開発中です。組み込みC++開発向けのハーネスを中心に整備しており、汎用C++や Computer Vision への拡張は今後を予定しています。
 
 ## Overview / 概要
 
-AIによるコード生成だけでなく、ソフトウェア開発プロセス全体を支援するためのハーネスを構築します。
+コード生成だけでなく、要件定義からテストまでの開発工程全体を支援するためのハーネスです。
 
-本プロジェクトでは以下の方針を重視しています。
+本プロジェクトでは以下の方針を採っています。
 
-- V字モデルに基づいたソフトウェア開発
-- 設計ドキュメントと実装の整合性
-- 人間によるレビューと承認
-- AIエージェントによるコードレビューとテスト
-- 開発環境の再現性
-- ソフトウェアの品質・性能・保守性
-- 検証結果と未検証項目の明確な区別
+- V字モデルに基づく要件・設計・テストの対応付け
+- 設計ドキュメントと実装の整合性維持
+- 各工程での人間による確認と承認
+- 専門エージェントによるコードレビューとテストの反復
+- Dev Container を用いた PC 上の開発・テスト環境の再現性確保
+- 検証済み項目と未検証項目の明確な区別
 
 ## Features / 特徴
 
@@ -65,24 +64,22 @@ flowchart TD
 | 基本設計 | 結合テスト     |
 | 詳細設計 | 単体テスト     |
 
-各工程では人間による確認と承認を行います。
-
-AIによる自動化と人間による意思決定を組み合わせることで、設計品質と開発効率の両立を目指します。
+各工程では人間による確認と承認を行い、承認前に次の工程へ進みません。
 
 ### Code Review Loop
 
-以下の4つの観点から、専門エージェントによるコードレビューを行います。
+以下の4つの観点から、専門エージェントが並列でコードレビューを行います。
 
 - Correctness：正当性
 - Security：セキュリティ
 - Performance：性能
 - Maintainability：保守性
 
-レビュー結果に基づいてコードを修正し、再レビューを行います。自動修正の回数には上限を設け、解決できない問題は人間に判断を求めます。
+指摘に基づいてコードを修正し、再レビューを行います。自動修正は最大3回までとし、残った問題は人間に判断を求めます。
 
 ### Test Loop
 
-単体・結合・総合テストの仕様書を作成し、人間による承認後にテストコードを生成・実行します。
+単体・結合・総合テストの仕様書を作成し、人間の承認後にテストコードを生成・実行します。
 
 テスト失敗時は原因を以下のように分類します。
 
@@ -92,49 +89,83 @@ AIによる自動化と人間による意思決定を組み合わせることで
 | I    | 実装側の不具合の疑い |
 | E    | 開発・実行環境の問題 |
 
-テスト側の問題のみを自動修正の対象とし、実装側や環境側の問題は人間に報告します。
+テスト側の問題（T）のみを自動修正の対象とし、実装側（I）や環境側（E）の問題は人間に報告して停止します。
 
-テストを通すことだけを目的とした期待値の変更や、本番コードへのテスト専用処理の追加は行いません。
+テストを通すことだけを目的として期待値を変更したり、本番コードへテスト専用の分岐を入れたりしません。
 
 ## Quick Start / クイックスタート
 
 ### 前提条件
 
+共通の前提条件は次のとおりです。
+
+- Git
 - Visual Studio Code
 - GitHub Copilot
-- Git
-- Docker（Dev Containerを使用する場合）
-- VS Code Dev Containers拡張機能（Dev Containerを使用する場合）
+
+Dev Container を使用する場合は、以下も必要です。
+
+- Docker
+- VS Code Dev Containers 拡張機能
+
+Ubuntu（ホスト環境）で直接開発する場合は、以下も必要です。
+
+- Ubuntu 環境
+- C++17 対応コンパイラ（`g++` など）、`cmake`、`clang-format`、`clang-tidy`
+- `libgtest-dev`、`libgmock-dev`
+- `python3`、`python3-venv`
 
 ### 1. リポジトリの取得
 
-現在は開発ブランチで提供しています。
-
 ```bash
-git clone -b feature/copilot-embedded https://github.com/beginnernote-evan/cpp-ai-harness.git
-
+git clone https://github.com/beginnernote-evan/cpp-ai-harness.git
 cd cpp-ai-harness
 ```
 
-### 2. 開発環境の起動
+### 2. 開発環境の準備
 
-VS Codeでリポジトリを開きます。
+#### Dev Container を使用する場合
 
-```bash
-code .
-```
-
-Dev Containerを利用する場合は、VS Codeのコマンドパレットから以下を実行します。
+VS Code でリポジトリを開き、コマンドパレットから以下を実行します。
 
 ```text
 Dev Containers: Reopen in Container
 ```
 
-コンテナ起動後、開発環境を確認します。
+コンテナ起動時には [`.devcontainer/init-firewall.sh`](./.devcontainer/init-firewall.sh) が実行され、GitHub、GitHub Copilot、PyPI などの許可された通信先以外への接続が制限されます。また、`build/` と `.venv/` はホスト側の環境と分離するため Docker ボリュームにマウントされます。
+
+コンテナ起動後、以下のスクリプトで開発環境を確認します。
 
 ```bash
 bash .devcontainer/verify.sh
 ```
+
+このスクリプトは、C++ / GoogleTest のビルドと実行、`clang-format` と `clang-tidy` の動作、Python フックのテスト（`pytest`、`ruff`）、ディレクトリへの書き込み権限、および通信制限を確認します。
+
+#### Ubuntu（ホスト環境）で直接開発する場合
+
+必要なパッケージを導入します。
+
+```bash
+sudo apt-get update && sudo apt-get install -y \
+  build-essential cmake clang-format clang-tidy \
+  libgtest-dev libgmock-dev python3 python3-venv
+```
+
+Python の仮想環境を作成し、開発用ツール（`pytest`、`pytest-cov`、`ruff`）を導入します。
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r .devcontainer/requirements-dev.txt
+```
+
+編集後チェック用フックのテストを実行して動作を確認します。
+
+```bash
+.venv/bin/python -m pytest -q .github/hooks/tests
+```
+
+編集後フック（`.github/hooks/scripts/lint_edited_file.py`）は、`.venv/bin/` または `PATH` 上にある `ruff` と `clang-format` を参照します。
 
 ### 3. ハーネスの設定
 
@@ -144,7 +175,7 @@ bash .devcontainer/verify.sh
 .github/harness-config.yaml
 ```
 
-現在の設定項目は以下のとおりです。
+設定項目は以下のとおりです。
 
 | 設定          | 内容                       |
 | ------------- | -------------------------- |
@@ -153,13 +184,11 @@ bash .devcontainer/verify.sh
 | standards     | コーディング規約・安全規格 |
 | hardware_test | 実機テスト・書き込み設定   |
 
-未定の項目は `TBD` のまま開発を開始できます。
-
-パスワードやアクセストークンなどの秘密情報は記載しないでください。
+未定の項目は `TBD` のまま開発を開始できます。パスワードやアクセストークンなどの秘密情報は記載しないでください。
 
 ### 4. プロジェクトの初期化
 
-Copilot ChatのAgentモードで以下のスキルを実行します。
+Copilot Chat の Agent モードで以下のスキルを実行します。
 
 ```text
 /initial-project
@@ -179,6 +208,9 @@ Copilot ChatのAgentモードで以下のスキルを実行します。
 
 ```text
 cpp-ai-harness/
+├── .agents/
+│   └── skills/
+│       └── yomiyasu/
 ├── .github/
 │   ├── agents/
 │   ├── skills/
@@ -191,6 +223,7 @@ cpp-ai-harness/
 ├── docs/
 │   ├── ideas/
 │   ├── specs/
+│   │   └── interfaces/
 │   └── tests/
 │       ├── unit/
 │       ├── integration/
@@ -200,7 +233,8 @@ cpp-ai-harness/
 ├── .mcp.json
 ├── CLAUDE.md
 ├── LICENSE
-└── README.md
+├── README.md
+└── skills-lock.json
 ```
 
 ### Instructions
@@ -210,7 +244,7 @@ cpp-ai-harness/
 | `.github/copilot-instructions.md` | 開発工程・成果物の配置・共通ルール |
 | `.github/harness-config.yaml`     | プロジェクト固有の設定             |
 
-GitHub Copilot向けの工程順序と成果物の配置は、`.github/copilot-instructions.md` を正本とします。
+GitHub Copilot 向けの工程順序と成果物の配置は、`.github/copilot-instructions.md` に定義しています。
 
 ### Skills
 
@@ -229,31 +263,36 @@ GitHub Copilot向けの工程順序と成果物の配置は、`.github/copilot-i
 | `integration-testing`     | 結合テスト仕様作成     |
 | `system-testing`          | 総合テスト仕様作成     |
 | `test-loop`               | テスト生成・実行・修正 |
-| `googletest-conventions`  | GoogleTestの規約       |
-| `pytest-conventions`      | pytestの規約           |
+| `googletest-conventions`  | GoogleTest の規約      |
+| `pytest-conventions`      | pytest の規約          |
+
+また、`.agents/skills/yomiyasu/` には日本語文書の推敲用スキル（`yomiyasu`）を配置しています。`skills-lock.json` で外部スキルの参照元を管理しています。
 
 ### Agents
 
 `.github/agents/` に専門エージェントを配置しています。
 
-| Agent                      | 役割                         |
-| -------------------------- | ---------------------------- |
-| `reviewer-correctness`     | 正当性のレビュー             |
-| `reviewer-security`        | セキュリティのレビュー       |
-| `reviewer-performance`     | 性能のレビュー               |
-| `reviewer-maintainability` | 保守性のレビュー             |
-| `testspec-writer`          | テスト仕様書の作成           |
-| `test-to-code`             | テストコードの生成・修正     |
-| `test-runner`              | テストの実行・失敗原因の分類 |
+| Agent                      | 役割                                   |
+| -------------------------- | -------------------------------------- |
+| `reviewer-correctness`     | 正当性のレビュー                       |
+| `reviewer-security`        | セキュリティのレビュー                 |
+| `reviewer-performance`     | 性能のレビュー                         |
+| `reviewer-maintainability` | 保守性のレビュー                       |
+| `testspec-writer`          | テスト仕様書の作成                     |
+| `test-to-code`             | テストコードの生成・修正               |
+| `test-runner`              | テストの実行・失敗原因の分類           |
+| `document-editor`          | README・技術文書・ブログ記事の推敲支援 |
+
+`document-editor` は技術文書の推敲用エージェント（手動呼び出し向け）です。日本語の表現や構成の推敲では `yomiyasu` スキルと併用できます。
 
 ### Hooks
 
-| ファイル                                    | 役割                        |
-| ------------------------------------------- | --------------------------- |
-| `.github/hooks/lint.json`                   | フックの設定                |
-| `.github/hooks/scripts/lint_edited_file.py` | ファイル編集後のチェック    |
-| `.github/hooks/tests/`                      | フック自体のテスト          |
-| `.clang-format`                             | C++のコードフォーマット規約 |
+| ファイル                                    | 役割                         |
+| ------------------------------------------- | ---------------------------- |
+| `.github/hooks/lint.json`                   | フックの設定                 |
+| `.github/hooks/scripts/lint_edited_file.py` | ファイル編集後のチェック     |
+| `.github/hooks/tests/`                      | フック自体のテスト           |
+| `.clang-format`                             | C++ のコードフォーマット規約 |
 
 ## Development Environment / 開発環境
 
@@ -267,23 +306,23 @@ GitHub Copilot向けの工程順序と成果物の配置は、`.github/copilot-i
 
 ### Development Tools
 
-| ツール                  | 用途                    |
-| ----------------------- | ----------------------- |
-| C++17以上               | C++アプリケーション開発 |
-| Python 3                | 開発支援ツール・フック  |
-| CMake                   | ビルドシステム          |
-| GoogleTest / GoogleMock | C++のテスト             |
-| pytest                  | Pythonのテスト          |
-| clang-format            | C++のコードフォーマット |
-| clang-tidy              | C++の静的解析           |
-| ruff                    | Pythonのコードチェック  |
-| Docker / Dev Container  | 開発環境の再現性確保    |
+| ツール                  | 用途                     |
+| ----------------------- | ------------------------ |
+| C++17 以上              | C++ アプリケーション開発 |
+| Python 3                | 開発支援ツール・フック   |
+| CMake                   | ビルドシステム           |
+| GoogleTest / GoogleMock | C++ のテスト             |
+| pytest                  | Python のテスト          |
+| clang-format            | C++ のコードフォーマット |
+| clang-tidy              | C++ の静的解析           |
+| ruff                    | Python のコードチェック  |
+| Docker / Dev Container  | 開発環境の再現性確保     |
 
-現在のDev ContainerはPC上での開発・テストを対象としており、マイコン用のクロスコンパイラやOpenCVなどの用途固有の依存ライブラリは別途導入が必要です。
+現在の Dev Container は PC 上での開発・テストを対象としており、マイコン用のクロスコンパイラや用途固有のライブラリは含まれていません。必要に応じてプロジェクト側で追加してください。
 
 ## Usage / 既存プロジェクトへの導入
 
-別のC++プロジェクトで利用する場合は、以下のファイル・ディレクトリを同じ配置のままコピーします。
+別の C++ プロジェクトで利用する場合は、以下のファイル・ディレクトリを同じ配置のままコピーします。
 
 ### 必須
 
@@ -294,7 +333,7 @@ GitHub Copilot向けの工程順序と成果物の配置は、`.github/copilot-i
 .github/agents/
 ```
 
-Skillsは各ディレクトリ内の `SKILL.md` とテンプレートをまとめてコピーしてください。
+Skills は各ディレクトリ内の `SKILL.md` とテンプレートをまとめてコピーしてください。
 
 ### 推奨
 
@@ -304,13 +343,19 @@ Skillsは各ディレクトリ内の `SKILL.md` とテンプレートをまと�
 .clang-format
 ```
 
-既存プロジェクトの設定に合わせて調整してください。
+既存プロジェクトの構成に合わせて設定を調整してください。
 
-また、本ハーネスのコピーまたは実質的な部分を再配布する場合は、元の著作権表示およびMIT Licenseの許諾文を保持してください。
+文書推敲用のエージェントとスキル（`document-editor`、`yomiyasu`）を使う場合は、あわせて以下を含めてください。不要な場合は除外して構いません。
 
-コピー先に既存のライセンスがある場合は、`THIRD_PARTY_NOTICES.md` などに元のライセンス全文を記載する方法もあります。
+```text
+.agents/skills/yomiyasu/
+.github/agents/document-editor.agent.md
+skills-lock.json
+```
 
-なお、GitHub Copilotのみを利用する場合、以下のClaude Code向けファイルは原則不要です。
+本ハーネスのコピーまたは実質的な部分を再配布する場合は、元の著作権表示および MIT License の許諾文を保持してください。コピー先に既存のライセンスがある場合は、`THIRD_PARTY_NOTICES.md` などに元のライセンス全文を記載する方法もあります。
+
+GitHub Copilot のみを利用する場合、以下の Claude Code 向けファイルは原則不要です。フックの重複登録に注意してください。
 
 ```text
 .claude/
@@ -318,94 +363,65 @@ CLAUDE.md
 .mcp.json
 ```
 
-フックの重複登録に注意してください。
-
 ## Examples / 適用事例
 
 ハーネスを実際のアプリケーション開発に適用し、開発プロセスと品質を検証します。
 
 ### Water Level Monitoring System
 
-貯水タンク水位監視機器。
+貯水タンク水位監視機器（組み込みC++ / RTOS / センサー制御 / タスク間通信 / HAL・OSAL / 異常検知 / PC との USB 通信）。
 
-- 組み込みC++
-- RTOS
-- センサー制御
-- タスク間通信
-- HAL / OSAL
-- 異常検知
-- PCとの通信
+現在、`docs/` 配下にアイデアサマリー（`docs/ideas/idea-summary.md`）、要件定義書（`docs/specs/requirements-definition.md`）、基本設計書（`docs/specs/basic-design.md`）、USB インターフェース仕様書（`docs/specs/interfaces/pc-tool-usb.md`）を作成しています。詳細設計・実装・テストは未着手です。
 
-現在、要件定義・基本設計を進めています。
+### 今後の拡張予定（Computer Vision）
 
-設計ドキュメントは `docs/` を参照してください。
-
-### Stereo Camera Calibration
-
-ステレオカメラキャリブレーションアプリケーション。
-
-今後、Computer Vision分野への適用事例として開発を予定しています。
-
-想定する技術領域は以下のとおりです。
-
-- Modern C++
-- OpenCV
-- Eigen
-- Camera Calibration
-- Stereo Vision
-- Reprojection Error
-- Numerical Accuracy
-- Performance Evaluation
+今後の拡張事例として、Computer Vision 分野（OpenCV・Eigen を用いたステレオカメラキャリブレーションなど）への適用を予定しています。
 
 ## Roadmap / 開発ロードマップ
 
 ### Core Harness
 
-- [x] GitHub Copilot向けInstructionsの追加
-- [x] Skills・Agentsの追加
+- [x] GitHub Copilot 向け Instructions の追加
+- [x] Skills・Agents の追加
 - [x] コードレビューループの定義
 - [x] テストループの定義
-- [x] C++・Python向けDev Containerの追加
+- [x] C++・Python 向け Dev Container の追加
 - [x] ファイル編集後の自動チェック
 - [ ] 開発プロセス全体の動作検証
 - [ ] 要求・設計・テスト間のトレーサビリティ強化
-- [ ] 汎用C++向け共通基盤の整備
-- [ ] CI/CDによる品質チェック
+- [ ] 汎用 C++ 向け共通基盤の整備
+- [ ] CI/CD による品質チェック
 
 ### Embedded Systems
 
 - [x] 組み込み向け設計・テストテンプレート
 - [x] RTOS・マイコン設定項目の追加
 - [x] 実機操作に関する承認ルール
-- [ ] RTOSを使用したリファレンス実装
-- [ ] HAL / OSAL設計の検証
+- [ ] RTOS を使用したリファレンス実装
+- [ ] HAL / OSAL 設計の検証
 - [ ] クロスコンパイル環境の整備
 - [ ] 実機・シミュレータでの検証
 - [ ] メモリ使用量・リアルタイム性能評価
 
-### Computer Vision
+### Computer Vision（今後の拡張予定）
 
-- [ ] OpenCV・Eigen開発環境
+- [ ] OpenCV・Eigen 開発環境の整備
 - [ ] ステレオカメラキャリブレーションアプリへの適用
-- [ ] 数値演算・画像処理のテスト規約
-- [ ] 画像データセットを用いた評価
-- [ ] 精度・性能評価の自動化
+- [ ] 数値演算・画像処理のテスト規約と評価
 
 ## Limitations / 制約事項
 
-本ハーネスはソフトウェア開発プロセスを支援するためのものです。
+本ハーネスはソフトウェア開発プロセスを支援するためのものであり、AI による生成物の正当性、セキュリティ、機能安全、規格への準拠を保証しません。
 
-AIによる生成物の正当性、セキュリティ、機能安全、規格への準拠を保証するものではありません。
-
-- AIが生成したコードや設計書は、人間による確認が必要です。
+- AI が生成したコードや設計書は、人間による確認が必要です。
 - 実機への書き込みや操作は、人間の承認を得て実行します。必要に応じてツールの権限制御やフックによる強制を併用します。
-- PC上でのテスト結果のみで、実機のリアルタイム性や安全性を保証することはできません。
+- PC 上でのテスト結果のみで、実機のリアルタイム性や安全性を保証できません。
 - 実施していない検証は確認済みとして扱いません。
 - 安全規格への準拠には、別途適切な検証と評価が必要です。
 
 ## Blog / 技術ブログ
 
-本プロジェクトの開発過程や技術的な知見を、以下のブログで公開していく予定です。
+開発過程や技術的な知見は、以下のブログで公開しています。
 
 **Beginner Note**
 
@@ -416,16 +432,12 @@ https://beginner-note.tech/
 - AI-driven Development
 - Harness Engineering
 - Modern C++
-- Software Architecture
-- Design Patterns
 - Embedded Systems
-- Computer Vision
 - Software Testing
-- Performance Optimization
 
 ## Acknowledgements / 謝辞
 
-本プロジェクトはNoriyuki TAKEI氏による `cc-project-template` をフォークし、C++アプリケーション向けに独自の拡張を加えたものです。
+本プロジェクトは Noriyuki TAKEI 氏による `cc-project-template` をフォークし、C++ アプリケーション向けに独自の拡張を加えたものです。
 
 ### Original Repository
 
@@ -445,11 +457,11 @@ https://github.com/noriyukitakei/cc-project-template
 
 有益な開発手法とプロジェクトテンプレートを公開していただいた原著者に感謝します。
 
-本プロジェクトは原著者、技術評論社、GitHub、Microsoft、Anthropicの公式プロジェクトではありません。
+本プロジェクトは原著者、技術評論社、GitHub、Microsoft、Anthropic の公式プロジェクトではありません。
 
 ## License / ライセンス
 
-本プロジェクトはMIT Licenseのもとで公開しています。
+本プロジェクトは MIT License のもとで公開しています。
 
 フォーク元の著作権表示は以下のとおりです。
 
@@ -466,4 +478,4 @@ Copyright (c) 2026 Noriyuki TAKEI
 - [Issues](https://github.com/beginnernote-evan/cpp-ai-harness/issues)
 - [Pull Requests](https://github.com/beginnernote-evan/cpp-ai-harness/pulls)
 
-本プロジェクトに関する問い合わせは、GitHub Issuesをご利用ください。
+本プロジェクトに関する問い合わせは、GitHub Issues をご利用ください。
