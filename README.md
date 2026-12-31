@@ -44,18 +44,33 @@ GitHub Copilot を使った組み込みC++開発向けのAI駆動開発ハーネ
 ### V字モデル
 
 ```mermaid
-flowchart TD
-    A[アイデア検討] --> B[要件定義]
-    B --> C[基本設計]
-    C --> D[詳細設計]
-    D --> E[実装・コードレビュー]
-    E --> F[単体テスト]
-    F --> G[結合テスト]
-    G --> H[総合テスト]
+block-beta
+    columns 7
+    REQ["要件定義"] space:5 ST["総合テスト"]
+    space:7
+    space BD["基本設計"] space:3 IT["結合テスト"] space
+    space:7
+    space:2 DD["詳細設計"] space UT["単体テスト"] space:2
+    space:7
+    space:2 IMPL["実装・コードレビュー"]:3 space:2
 
-    B -. 検証 .-> H
-    C -. 検証 .-> G
-    D -. 検証 .-> F
+    REQ --> BD
+    BD --> DD
+    DD --> IMPL
+    IMPL --> UT
+    UT --> IT
+    IT --> ST
+
+    REQ -. "検証" .- ST
+    BD -. "検証" .- IT
+    DD -. "検証" .- UT
+
+    classDef design fill:#1c2333,stroke:#3b82f6,stroke-width:2px,color:#ffffff
+    classDef test fill:#162625,stroke:#0d9488,stroke-width:2px,color:#ffffff
+    classDef impl fill:#232529,stroke:#64748b,stroke-width:2px,color:#ffffff
+    class REQ,BD,DD design
+    class ST,IT,UT test
+    class IMPL impl
 ```
 
 | 開発工程 | 対応するテスト |
@@ -458,6 +473,18 @@ https://github.com/noriyukitakei/cc-project-template
 有益な開発手法とプロジェクトテンプレートを公開していただいた原著者に感謝します。
 
 本プロジェクトは原著者、技術評論社、GitHub、Microsoft、Anthropic の公式プロジェクトではありません。
+
+### Third-party Skills
+
+日本語の技術文書の推敲に以下のAgent Skillを利用しています。
+
+- [yomiyasu](https://github.com/nanaism/yomiyasu)
+  - Author: nanaism
+  - License: MIT License
+  - Location: `.agents/skills/yomiyasu/`
+
+各ライセンスの詳細は、Skillディレクトリ内の
+LICENSEおよびUNICODE-LICENSE.txtを参照してください。
 
 ## License / ライセンス
 
