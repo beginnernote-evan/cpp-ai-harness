@@ -233,7 +233,6 @@ cpp-ai-harness/
 │   ├── copilot-instructions.md
 │   └── harness-config.yaml
 ├── .devcontainer/
-├── .claude/
 ├── changes/
 ├── docs/
 │   ├── ideas/
@@ -245,8 +244,6 @@ cpp-ai-harness/
 │       └── system/
 ├── .clang-format
 ├── .gitignore
-├── .mcp.json
-├── CLAUDE.md
 ├── LICENSE
 ├── README.md
 └── skills-lock.json
@@ -316,7 +313,6 @@ GitHub Copilot 向けの工程順序と成果物の配置は、`.github/copilot-
 | ツール                  | 対応状況                                             |
 | ----------------------- | ---------------------------------------------------- |
 | GitHub Copilot          | 主な開発対象                                         |
-| Claude Code             | フォーク元の設定を保持。改変後の環境での動作保証なし |
 | その他のAI Coding Tools | 今後検討                                             |
 
 ### Development Tools
@@ -369,14 +365,6 @@ skills-lock.json
 ```
 
 本ハーネスのコピーまたは実質的な部分を再配布する場合は、元の著作権表示および MIT License の許諾文を保持してください。コピー先に既存のライセンスがある場合は、`THIRD_PARTY_NOTICES.md` などに元のライセンス全文を記載する方法もあります。
-
-GitHub Copilot のみを利用する場合、以下の Claude Code 向けファイルは原則不要です。フックの重複登録に注意してください。
-
-```text
-.claude/
-CLAUDE.md
-.mcp.json
-```
 
 ## Examples / 適用事例
 
